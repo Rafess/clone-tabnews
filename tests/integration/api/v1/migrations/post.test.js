@@ -1,5 +1,10 @@
 import database from "infra/database.js";
-beforeAll(cleanDatabase);
+import orchestrator from "../../../../orchestrator.js";
+
+beforeAll(async () => {
+  await orchestrator.waitForAllServices();
+  await cleanDatabase();
+});
 
 async function cleanDatabase() {
   await database.query("drop schema public cascade; create schema public");
