@@ -17,3 +17,17 @@ jobs:
       # garantindo que a instalação seja idêntica à do ambiente de desenvolvimento
       # o npm install poderia devolver pacotes diferentes
       - run: npm run lint:prettier:check
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/hydrogen"
+      - run: npm ci
+      # o npm ci utiliza o que estiver declarado no package-lock.json,
+      # garantindo que a instalação seja idêntica à do ambiente de desenvolvimento
+      # o npm install poderia devolver pacotes diferentes
+      - run: npm run lint:eslint:check
