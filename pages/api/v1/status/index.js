@@ -21,9 +21,6 @@ async function status(req, res) {
   //    WHERE state = 'active'
   //   `,
   // );
-  const result = await database
-    .query("SHOW server_version")
-    .catch((e) => res.status(500).message(e));
   res.status(200).json({
     updated_at: updatedAt,
     dependencies: {
