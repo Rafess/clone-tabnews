@@ -1,9 +1,8 @@
-import database from "infra/database.js";
 import orchestrator from "../../../../orchestrator.js";
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
-  await cleanDatabase();
+  await orchestrator.clearDatabase();
 });
 
 describe("POST /api/v1/migrations", () => {
@@ -39,8 +38,3 @@ describe("POST /api/v1/migrations", () => {
     });
   });
 });
-
-async function cleanDatabase() {
-  await database.query("drop schema public cascade; create schema public");
-  // vai remover todo o schema public e depois criar um novo
-}
