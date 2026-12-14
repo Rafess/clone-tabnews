@@ -8,10 +8,10 @@ async function fetchAPI(key) {
   return responseBody;
 }
 export default function StatusPage() {
-  const response = useSWR(API_KEY, fetchAPI, {
-    refreshInterval: 2000,
-    // deduppingInterval: 1000, // Prevents duplicate requests, default is 2s
-  });
+  // const response = useSWR(API_KEY, fetchAPI, {
+  //   refreshInterval: 2000,
+  //   // deduppingInterval: 1000, // Prevents duplicate requests, default is 2s
+  // });
   return (
     <>
       <h1>Banco de dados</h1>
