@@ -10,7 +10,7 @@ async function query(queryObject) {
     console.error("erro database: ", e);
     throw e;
   } finally {
-    client.end();
+    client?.end();
   }
 }
 async function getNewClient() {
