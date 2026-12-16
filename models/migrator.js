@@ -2,7 +2,7 @@ import database from "/infra/database.js";
 import { resolve } from "node:path";
 import migrationRunner from "node-pg-migrate";
 
-async function runMigrations(dryRun = undefined) {
+async function runMigrations(dryRun = true) {
   let dbClient;
   try {
     dbClient = await database.getNewClient();
@@ -17,7 +17,7 @@ async function runMigrations(dryRun = undefined) {
     };
     return await migrationRunner({
       ...defaultMigrationOptions,
-      dryRun: dryRun || true,
+      dryRun,
     });
   } catch (e) {
     console.error(e);
