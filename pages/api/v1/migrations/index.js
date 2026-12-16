@@ -1,14 +1,41 @@
+import controller from "/infra/controller.js";
+import { createRouter } from "next-connect";
 import migrationRunner from "node-pg-migrate";
 import { resolve } from "node:path";
 import database from "infra/database.js";
 
-export default async function migrations(req, res) {
-  const allowedMethods = ["GET", "POST"];
-  if (!allowedMethods.includes(req.method)) {
-    return res.status(405).json({
-      error: `Method ${req.method} not allowed`,
+const router = createRouter();
+router.post(postHandler).get(getHandler);
+
+export default router.handler(controller.errorHandlers);
+
+async function getHandler(req, res) {
+  const method = req.method.toLowerCase();
+  return await startDbClient(method)
+    .then((pendingMigrations) => res.status(200).json(pendingMigrations))
+    .catch((e) => {
+      console.log("erro no migrations GET: ", e);
+      return e;
     });
-  }
+}
+
+async function postHandler(req, res) {
+  const method = req.method.toLowerCase();
+  console.log("method", method);
+  return await startDbClient(method)
+    .then((migratedMigrations) => {
+      if (migratedMigrations.length > 0) {
+        return res.status(201).json(migratedMigrations);
+      }
+      return res.status(200).json(migratedMigrations);
+    })
+    .catch((e) => {
+      console.log("erro no migrations post: ", e);
+      return e;
+    });
+}
+
+const startDbClient = async (method) => {
   let dbClient;
   try {
     dbClient = await database.getNewClient();
@@ -21,25 +48,14 @@ export default async function migrations(req, res) {
       verbose: true,
       migrationsTable: "pgmigrations",
     };
-
-    if (req.method === "GET") {
-      const pendingMigrations = await migrationRunner(defaultMigrationOptions);
-      return res.status(200).json(pendingMigrations);
-    }
-    if (req.method === "POST") {
-      const migratedMigrations = await migrationRunner({
-        ...defaultMigrationOptions,
-        dryRun: false,
-      });
-      if (migratedMigrations.length > 0) {
-        return res.status(201).json(migratedMigrations);
-      }
-      return res.status(200).json(migratedMigrations);
-    }
+    return await migrationRunner({
+      ...defaultMigrationOptions,
+      dryRun: method === "get",
+    });
   } catch (e) {
     console.error(e);
     throw e;
   } finally {
     await dbClient.end();
   }
-}
+};
