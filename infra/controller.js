@@ -1,0 +1,23 @@
+import { MethodNotAllowedError, InternalServerError } from "./errors";
+
+function onNoMatchHandler(req, res) {
+  const publicErrorObj = new MethodNotAllowedError();
+  res.status(publicErrorObj.statusCode).json(publicErrorObj.toJSON());
+}
+
+function onErrorHandler(error, req, res) {
+  const publicErrorObj = new InternalServerError({
+    statusCode: error.statusCode,
+    cause: error,
+  });
+  res.status(publicErrorObj.statusCode).json(publicErrorObj.toJSON());
+}
+
+const controller = {
+  errorHandlers: {
+    onNoMatch: onNoMatchHandler,
+    onError: onErrorHandler,
+  },
+};
+
+export default controller;
