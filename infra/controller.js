@@ -1,4 +1,8 @@
-import { MethodNotAllowedError, InternalServerError } from "./errors";
+import {
+  MethodNotAllowedError,
+  InternalServerError,
+  ValidationError,
+} from "./errors";
 
 function onNoMatchHandler(req, res) {
   const publicErrorObj = new MethodNotAllowedError();
@@ -6,6 +10,9 @@ function onNoMatchHandler(req, res) {
 }
 
 function onErrorHandler(error, req, res) {
+  if (error instanceof ValidationError) {
+    return res.status(error.statusCode).json(error);
+  }
   const publicErrorObj = new InternalServerError({
     statusCode: error.statusCode,
     cause: error,
