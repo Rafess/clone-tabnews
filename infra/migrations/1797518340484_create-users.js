@@ -10,6 +10,7 @@ exports.up = (pgm) => {
       type: "varchar(30)",
       notNull: true,
       unique: true,
+      
     },
     // maximum length of an email: https://stackoverflow.com/a/1199238
     email: {
