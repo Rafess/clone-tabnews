@@ -2,6 +2,7 @@ import {
   MethodNotAllowedError,
   InternalServerError,
   ValidationError,
+  NotFoundError,
 } from "./errors";
 
 function onNoMatchHandler(req, res) {
@@ -10,9 +11,10 @@ function onNoMatchHandler(req, res) {
 }
 
 function onErrorHandler(error, req, res) {
-  if (error instanceof ValidationError) {
+  if (error instanceof ValidationError || error instanceof NotFoundError) {
     return res.status(error.statusCode).json(error);
   }
+
   const publicErrorObj = new InternalServerError({
     statusCode: error.statusCode,
     cause: error,
